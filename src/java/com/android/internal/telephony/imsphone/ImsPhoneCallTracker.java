@@ -1407,6 +1407,8 @@ public class ImsPhoneCallTracker extends CallTracker implements ImsPullCall {
         } catch (RemoteException e) {
             throw new ImsException("addEmergencyRegistrationCallbackForSubscription failed",
                     ImsReasonInfo.CODE_LOCAL_IMS_SERVICE_DOWN);
+        } catch (IllegalStateException e) {
+            logw("Failed to add emergency callback (subId=" + subId + "): " + e.getMessage());
         }
         mImsManager.addCapabilitiesCallback(mImsCapabilityCallback, this::post);
 
