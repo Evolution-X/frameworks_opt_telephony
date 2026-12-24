@@ -1207,9 +1207,13 @@ public class SubscriptionManagerService extends ISub.Stub {
         if (uiccSlots == null) return iccidList;
 
         for (UiccSlot uiccSlot : uiccSlots) {
+            boolean isManagedEuicc = uiccSlot != null && uiccSlot.isEuicc()
+                    && mEuiccManager != null && mEuiccManager.isEnabled()
+                    && !TextUtils.isEmpty(uiccSlot.getEid());
             if (uiccSlot != null && uiccSlot.getCardState() != null
-                    && uiccSlot.getCardState().isCardPresent() && !uiccSlot.isEuicc()) {
-                // Non euicc slots will have single port, so use default port index.
+                    && uiccSlot.getCardState().isCardPresent() && !isManagedEuicc) {
+                // Non euicc slots (and physical SIMs with eUICC ATR when eUICC is unavailable)
+                // will have single port, so use default port index.
                 String iccId = uiccSlot.getIccId(TelephonyManager.DEFAULT_PORT_INDEX);
                 if (!TextUtils.isEmpty(iccId)) {
                     iccidList.add(getStrippedIccid(iccId));
